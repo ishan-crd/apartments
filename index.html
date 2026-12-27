@@ -27,10 +27,12 @@ h1,h2,p{margin:0}
 header{padding:26px 22px 14px}
 h1{font-size:32px;line-height:1.05;font-weight:800;letter-spacing:-.03em}
 header p{color:var(--mute);margin-top:8px}
-#bar{position:sticky;top:0;z-index:2;background:#fffffff2;backdrop-filter:blur(10px);display:flex;gap:8px;padding:10px 22px;border-bottom:1px solid var(--line)}
+#bar{position:sticky;top:0;z-index:2;background:#fffffff2;backdrop-filter:blur(10px);display:flex;flex-wrap:wrap;gap:8px;padding:10px 22px;border-bottom:1px solid var(--line)}
 #bar select,#bar button{height:44px;border-radius:12px;background:var(--soft);border:0;padding:0 14px;font-weight:600;font-size:14px;transition:background .2s,color .2s}
-#bar select{flex:1;font-size:16px}
+#bar select{flex:1 1 0;font-size:16px}
 #bar button[aria-pressed=true]{background:var(--ink);color:#fff}
+#bud{flex:1 0 100%;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--soft);border-radius:14px}
+#bar #bud button{height:40px;border-radius:10px;background:none}#bar #bud button[aria-pressed=true]{background:var(--ink);color:#fff}#bud span{font-weight:500;opacity:.75;margin-left:5px}
 #cards{padding:14px 22px 30px;display:grid;gap:18px}
 .card{display:block;width:100%;text-align:left;border-radius:18px;position:relative;cursor:pointer}
 .ph{position:relative;aspect-ratio:16/10;border-radius:18px;overflow:hidden;background:var(--soft);display:block}
@@ -106,8 +108,8 @@ header{padding:20px 16px 10px}h1{font-size:28px}#bar{padding:10px 16px}#cards{pa
 <div id="app">
  <aside id="side">
   <section class="view" id="list">
-   <header><h1>14 flats, ranked by your two photos</h1><p>3BHK up to ₹90,000. Big windows count most, then finish, then how far the listing can be trusted.</p></header>
-   <div id="bar"><select id="sort" aria-label="Sort flats"><option value="rank">Best match first</option><option value="rent">Lowest rent</option><option value="cash">Lowest move-in cash</option><option value="carpet">Largest carpet area</option></select><button id="fsaved" aria-pressed="false">Saved</button><button id="fsafe" aria-pressed="false">Hide doubtful</button></div>
+   <header><h1><span id="hn">17</span> flats, ranked by your two photos</h1><p>3BHK up to <span id="hb">₹90,000</span>. Big windows count most, then finish, then how far the listing can be trusted.</p></header>
+   <div id="bar"><div id="bud" role="group" aria-label="Budget"><button data-max="70000" aria-pressed="false">Up to ₹70k<span></span></button><button data-max="90000" aria-pressed="true">Up to ₹90k<span></span></button></div><select id="sort" aria-label="Sort flats"><option value="rank">Best match first</option><option value="rent">Lowest rent</option><option value="cash">Lowest move-in cash</option><option value="carpet">Largest carpet area</option></select><button id="fsaved" aria-pressed="false">Saved</button><button id="fsafe" aria-pressed="false">Hide doubtful</button></div>
    <div id="cards"></div><p id="empty" hidden>Nothing here yet. Open a flat and press Save, or turn off the filters.</p>
   </section>
   <section class="view" id="detail" aria-live="polite"></section>
@@ -127,10 +129,13 @@ const P={
  anmol:{n:'Wadhwa Anmol Fortune',at:[72.84301,19.168579],side:'c',stem:62},
  jdfc:{n:'JD & FC Happy Home Enclave',at:[72.846085,19.163649],side:'r',stem:16},
  palai:{n:'ND Palai Towers',at:[72.845825,19.169622],side:'r',stem:16},
- sidd:{n:'“34 Park Estate”, Siddharth Nagar pin',at:[72.843557,19.159502],side:'l',stem:16,q:1},
+ sidd:{n:'“34 Park Estate”, Siddharth Nagar pin',at:[72.843557,19.159502],side:'r',stem:16,q:1},
  amrut:{n:'“34 Park Estate”, Amrut Nagar pin',at:[72.847671,19.146344],side:'c',stem:18,q:1},
  arize:{n:'Bharat Arize',at:[72.834778,19.168118],side:'c',stem:18},
- ekta:{n:'Ekta Tripolis',at:[72.842873,19.154509],side:'l',stem:16}
+ ekta:{n:'Ekta Tripolis',at:[72.842873,19.154509],side:'l',stem:16},
+ tilak:{n:'Tilak Nagar flat',at:[72.840536,19.161027],side:'l',stem:16},
+ summit:{n:'Royal Palms Summit',at:[72.885907,19.150998],side:'l',stem:16},
+ ruby:{n:'Royal Palms Ruby Isle',at:[72.886261,19.152212],side:'r',stem:30}
 };
 const H='https://housing.com/rent/', S='-sqft-3-bhk-apartment-on-rent-in-goregaon-west-mumbai';
 // s = [windows, finish, listing trust] out of 5, judged from the listing photos
@@ -150,8 +155,11 @@ const F=[
 {id:21393717,p:'palai',t:'ND Palai Towers, 20th floor',a:'Piramal Nagar, Goregaon West',rent:90000,dep:250000,brk:90000,carpet:918,fl:'20 of 28',furn:'Semi-furnished',park:'1 covered, 1 open',av:'Now',up:'8 weeks ago',s:[4,5,3],u:H+'21393717-1050'+S,
  why:'Full-height living-room glass with a long view, polished marble and white window frames like your photos.',chk:'Not updated for 8 weeks. Brokerage is marked negotiable.',
  im:'3/0aeba2e3d0ef4a15a7625d6c30415346 3/624439ec91cf4e73bab99ce8928f4a9c 3/cfeb79e12ce144cbab62397a800d76e4 2/e3264378ace3491e923b5ed263d57a16 2/bb776888e7434eb8b2d55a1902670c10 2/50f3a7b34cd64c6a842a7b2246db8ffb 3/dfb17e928f2e43c6ac0ec4c139c1bcf3 3/d7eca155bde547a3ac5f8723834070f2'},
+{id:21629543,p:'tilak',t:'Tilak Nagar, 2-year-old building',a:'Tilak Nagar, Goregaon West',rent:70000,dep:250000,brk:70000,carpet:1000,fl:'6 of 12',furn:'Semi-furnished',park:'1 covered, 1 open',av:'Now',up:'19 days ago',on:'28 Dec',s:[5,4,2],fg:'Two photos marked AI-generated',u:H+'21629543-1550'+S,
+ why:'The closest match under ₹70,000. Near floor-to-ceiling bedroom glass, square recessed ceiling lights, pale stone floors and a new kitchen.',chk:'Two of its photos carry an “AI-generated content” mark, so they may be edited. The first photo here has no mark. The listing names no building. Ask for a video walkthrough and the exact address.',
+ im:'2/88b9162219c8fe6a926ea05d41c8a5c6 3/cbd61d3faccc73f9c05902cda0f7ae43 3/58c130a81977db58066e5a1716cd4f59 2/06d38ff79b572f55a3ecd53ebc8a34da 2/005a58c9521c842063cc2c297d7c94cb 3/0256d91fa1a12a8ea2acf98777737f93 2/728b6bb8ed976b217959c53fccd7c9b3'},
 {id:21620433,p:'sidd',t:'Listed as 34 Park Estate',a:'Pinned in Siddharth Nagar',rent:72000,dep:250000,brk:72000,carpet:800,fl:'15 of 36',furn:'Semi-furnished',park:'1 covered',av:'Now',up:'15 days ago',s:[5,4,2],q:1,u:H+'21620433-960'+S,
- why:'Floor-to-ceiling black sliders in every room and an open city view, at the lowest rent here.',chk:'d',
+ why:'Floor-to-ceiling black sliders in every room and an open city view.',chk:'d',
  im:'3/f6db933ead276e0197fafbcde15156e9 3/47f1784812a959d14ad70e576e4c5790 2/873993b9a1e6b9c702bb46b79a3bc76f 3/6e5c3f9ebd01f05e4910b8b9d54b811b 2/9ffb2e0c5dea2f12ef84dae105d0c7a3 2/d466d5e59898ef8c311f2cb830b45621 2/8ad78cfee94dba5705750b83de9b1f68'},
 {id:21557630,p:'amrut',t:'Listed as 34 Park Estate',a:'Pinned in Amrut Nagar',rent:72000,dep:300000,brk:72000,carpet:800,fl:'14 of 36',furn:'Semi-furnished',park:'1 covered',av:'Now',up:'3 weeks ago',s:[5,5,2],q:1,u:H+'21557630-960'+S,
  why:'Floor-to-ceiling windows, recessed lights, air conditioners fitted and a dark wood-floor bedroom like your second photo.',chk:'d',
@@ -166,14 +174,20 @@ const F=[
  why:'White two-tier windows, a wood-floor bedroom, air conditioners and a modern kitchen already in.',chk:'It says 21st floor, but the balcony photo is only just above the trees. Confirm the floor.',
  im:'2/9288db217e2faefec165965dd751dd34 2/ce042811d4bcf9ad039a73a298bba795 3/84387db3bc54b1d35ee6dab1dc38f409 3/f6ab3f4e6071baed78847823fbed7dda 3/6c01c31c2b9f57d79970ae011bfc866e 3/b63e3353ed7bfbf82d7d4404ae77ef83 2/031c667412d417065c5146fb2942e2dc'},
 {id:21527539,p:'park',t:'34 Park Estate, 15th floor',a:'Prem Nagar, Goregaon West',rent:75000,dep:250000,brk:75000,carpet:846,fl:'15 of 36',furn:'Semi-furnished',park:'1 covered',av:'Now',up:'4 weeks ago',s:[3,3,4],u:H+'21527539-1140'+S,
- why:'A large, sunny living room with a double window, and the cheapest flat pinned at the real tower.',chk:'Bedroom windows are smaller. The photos look like the same flat as number 12, at ₹3,000 less, so ask which price holds.',
+ why:'A large, sunny living room with a double window, and the cheapest flat pinned at the real tower.',chk:'Bedroom windows are smaller. The photos look like the same flat as number 13, at ₹3,000 less, so ask which price holds.',
  im:'3/EEE7C4F6B5D348FBA69893BBDE693B05 3/F5111D3C9F5946DEA9AA16EE2AEC3949 3/12FF3992FFAA44B28ABCF76F4C51981A 3/9B7BFB409CBC4D1F81EB9F46BDBB42B6 2/C02396A0C7314AD9B7893852F8BB339A'},
 {id:20765169,p:'park',t:'34 Park Estate, 19th floor',a:'Prem Nagar, Goregaon West',rent:78000,dep:200000,brk:78000,carpet:846,fl:'19 of 36',furn:'Semi-furnished',park:'1 covered',av:'Now',up:'7 days ago',s:[3,3,4],u:H+'20765169-1042'+S,
- why:'Same wide double window and evening sun as number 11, with a lower deposit and a newer update.',chk:'The photos look like the same flat as number 11, listed on a different floor. Confirm which is real.',
+ why:'Same wide double window and evening sun as number 12, with a lower deposit and a newer update.',chk:'The photos look like the same flat as number 12, listed on a different floor. Confirm which is real.',
  im:'3/EBA9130E8A124848AD9402DE3CB3DD30 3/9581823DC2BA48579AFE1173411DBFE5 3/4A04F02E9AA446A18F40D022CD6CD1A8 2/5F92E580366A44F9BF2ED71A3281AB37 3/BEBC7526DACC4CEC8E0F9BB4F1AB8C80'},
+{id:21421616,p:'summit',t:'Royal Palms Summit Apartments',a:'Aarey Colony, Goregaon East',rent:38000,dep:85000,brk:38000,carpet:900,fl:'12 of 20',furn:'Unfurnished',park:'1 open',av:'Now',up:'7 weeks ago',on:'28 Dec',s:[4,4,2],fg:'Older building',u:H+'21421616-1250-sqft-3-bhk-apartment-on-rent-in-goregaon-east-mumbai',
+ why:'Redone inside: plain white walls, large clear sliding windows, recessed lights and new bathrooms, at the lowest rent here.',chk:'The building looks old and worn from outside. It says 12th floor, but the windows look out at tree and car level. Not updated for 7 weeks.',
+ im:'2/ea9f09c0b4448bca91f458453b4fafe8 2/87cc995c344f23370dd775c7a4cb1a64 3/1692c030a08d4303e418613bddfa78a5 2/3e55dc06410dd3dc09672cd51acd60e2 2/b7bb9192ceac585d2f7d9dbbda8eb112 2/84c5f68b0a03e3a1a1e41eb0a74783e6'},
 {id:'nb0771',p:'park',t:'34 Park Estate, direct from owner',a:'Prem Nagar, Goregaon West',rent:90000,dep:400000,brk:0,built:1500,fl:'24 of 50',furn:'Unfurnished',av:'Now',up:'Today',s:null,u:'https://www.nobroker.in/property/3-bhk-apartment-for-rent-in-goregaon-west-mumbai-for-rs-90000/8aa99230a2022cd301a202e5607f0771/detail',src:'NoBroker',
  why:'No brokerage, and the same tower as number 1. Ranked low only because there is nothing inside to judge.',chk:'The only photo is of the building. Ask the owner for pictures of the rooms.',
  raw:['https://images.nobroker.in/images/8aa99230a2022cd301a202e5607f0771/8aa99230a2022cd301a202e5607f0771_79597_718375_large.jpg']},
+{id:21590991,p:'ruby',t:'Royal Palms Ruby Isle',a:'Aarey Colony, Goregaon East',rent:70000,dep:200000,brk:70000,carpet:1012,fl:'13 of 20',furn:'Fully furnished',park:'1 open',av:'Now',up:'3 weeks ago',on:'28 Dec',s:[2,4,3],fg:'Older building',u:H+'21590991-1325-sqft-3-bhk-apartment-on-rent-in-goregaon-east-mumbai',
+ why:'The best ceiling lighting under ₹70,000: recessed spots and warm cove lights in every room, white walls and new furniture.',chk:'The curtains are shut in every photo, and other listings in this building show smaller windows with grills. The building is 13 years old. What looks like the same flat was relisted 5 days ago with a ₹1,50,000 deposit and a January move-in.',
+ im:'3/e1deff84ac313369e187b8cb070ed0af 3/6ec095fcb28b80fc5045164a879002d7 3/3146406699bd094e55c06054fd45a074 2/79a9444dbb4a10970e8db476984428da 2/f09938930b91438a0a8cdfb6dfe6135c 2/976641abdbd2ffefd544361fba8bd373'},
 {id:'ac9680',t:'Neminath Tower',a:'Andheri West, not on the map',rent:90000,area:'800 sq ft',s:[3,3,2],q:1,u:'https://www.99acres.com/3-bhk-bedroom-apartment-flat-for-rent-in-andheri-west-mumbai-andheri-dahisar-800-sqft-r4-spid-U84479680',src:'99acres',
  why:'The only Andheri West flat in budget that came close: white rooms, a high floor and open views. Windows are smaller than yours.',chk:'I could not find an address for this building, so it has no pin. Its photos are on the listing page only.',raw:[]}
 ];
@@ -185,20 +199,22 @@ F.forEach((f,i)=>{f.rank=i+1;f.src??='Housing.com';f.ph=f.raw||f.im.split(' ').m
 const by=id=>F.find(f=>String(f.id)===String(id));
 
 let saved=new Set();try{saved=new Set(JSON.parse(localStorage.getItem('flats-saved')||'[]'))}catch{}
-let cur=null,order=F,g=0,cmp=0;
+let cur=null,order=F,g=0,cmp=0,max=90000;
+const flag=f=>f.fg||(f.q?f.p?'Address does not match':'Address not found':'');
 
 function list(){
  const k=$('sort').value,only=$('fsaved').ariaPressed==='true',safe=$('fsafe').ariaPressed==='true';
- order=F.filter(f=>(!only||saved.has(String(f.id)))&&(!safe||!f.q)).sort((a,b)=>k==='carpet'?(b.carpet||0)-(a.carpet||0):(a[k]??1e9)-(b[k]??1e9)||a.rank-b.rank);
+ order=F.filter(f=>f.rent<=max&&(!only||saved.has(String(f.id)))&&(!safe||!f.q)).sort((a,b)=>k==='carpet'?(b.carpet||0)-(a.carpet||0):(a[k]??1e9)-(b[k]??1e9)||a.rank-b.rank);
  $('cards').innerHTML=order.map(f=>`<button class="card" data-id="${f.id}"><span class="ph">${f.ph[0]?`<img src="${f.ph[0]}" alt="${f.t}" loading="lazy">`:'<span class="none">Photos are on the listing page</span>'}<span class="rk">${f.rank}</span></span>
- <span class="row"><b>${f.t}</b><span class="r">${rs(f.rent)}</span></span><span class="sub">${[f.carpet?f.carpet.toLocaleString('en-IN')+' sq ft carpet':f.area||f.built.toLocaleString('en-IN')+' sq ft built-up',f.fl&&'floor '+f.fl,saved.has(String(f.id))&&'saved'].filter(Boolean).join(' · ')}</span>${f.q?`<span class="flag">${f.p?'Address does not match':'Address not found'}</span>`:''}</button>`).join('');
- $('empty').hidden=order.length>0;
+ <span class="row"><b>${f.t}</b><span class="r">${rs(f.rent)}</span></span><span class="sub">${[f.carpet?f.carpet.toLocaleString('en-IN')+' sq ft carpet':f.area||f.built.toLocaleString('en-IN')+' sq ft built-up',f.fl&&'floor '+f.fl,saved.has(String(f.id))&&'saved'].filter(Boolean).join(' · ')}</span>${flag(f)?`<span class="flag">${flag(f)}</span>`:''}</button>`).join('');
+ $('empty').hidden=order.length>0;$('hn').textContent=F.filter(f=>f.rent<=max).length;$('hb').textContent=rs(max);
+ marks.forEach(m=>m.el.style.display=F.some(f=>f.p===m.k&&f.rent<=max)?'':'none');
  document.querySelectorAll('.pill button').forEach(b=>b.classList.toggle('off',!order.includes(by(b.dataset.id))));
 }
 function detail(f){
  const c=f.p&&P[f.p].at,near=c&&T.map(t=>[t[0],km(c,[t[1],t[2]])]).sort((a,b)=>a[1]-b[1]);
- const rail=near&&near.find(n=>/rail/.test(n[0])),met=near&&near.find(n=>/metro/.test(n[0]));
- const facts=[['Carpet area',f.carpet&&f.carpet.toLocaleString('en-IN')+' sq ft'],['Built-up area',f.built&&f.built.toLocaleString('en-IN')+' sq ft'],['Area',f.area],['Floor',f.fl],['Furnishing',f.furn],['Parking',f.park],['Available',f.av],['Updated (27 Dec)',f.up],rail&&[rail[0],rail[1].toFixed(1)+' km'],met&&[met[0],met[1].toFixed(1)+' km']].filter(x=>x&&x[1]);
+ const rail=near&&near.find(n=>/rail/.test(n[0])),met=near&&near.find(n=>/metro/.test(n[0])&&n[1]<3);
+ const facts=[['Carpet area',f.carpet&&f.carpet.toLocaleString('en-IN')+' sq ft'],['Built-up area',f.built&&f.built.toLocaleString('en-IN')+' sq ft'],['Area',f.area],['Floor',f.fl],['Furnishing',f.furn],['Parking',f.park],['Available',f.av],[`Updated (as of ${f.on||'27 Dec'})`,f.up],rail&&[rail[0],rail[1].toFixed(1)+' km'],met&&[met[0],met[1].toFixed(1)+' km']].filter(x=>x&&x[1]);
  const d=$('detail');d.scrollTop=0;
  d.innerHTML=`<div class="top"><button class="ib" data-do="back">All flats</button><span class="sp"></span><button class="ib" data-do="save" aria-pressed="${saved.has(String(f.id))}">${saved.has(String(f.id))?'Saved':'Save'}</button><button class="ib" data-do="prev" aria-label="Previous flat">↑</button><button class="ib" data-do="next" aria-label="Next flat">↓</button></div>
  ${f.ph.length?`<div class="gal"><div class="gs" tabindex="0" aria-label="Photos">${f.ph.map((s,i)=>`<button data-ph="${i}" aria-label="Enlarge photo ${i+1}"><img src="${s}" alt="${f.t}, photo ${i+1}" ${i>1?'loading="lazy"':''}></button>`).join('')}</div>${f.ph.length>1?'<button class="gn p" data-do="gp" aria-label="Previous photo">‹</button><button class="gn n" data-do="gn" aria-label="Next photo">›</button>':''}<span class="ct">1 of ${f.ph.length}</span></div>`:''}
@@ -224,7 +240,8 @@ function mark(){document.querySelectorAll('.pill button').forEach(b=>{const on=c
 const hov=(id,on)=>document.querySelectorAll(`[data-id="${id}"]`).forEach(e=>e.classList.toggle('hov',on));
 
 let map=null;const marks=[];
-function fit(){if(!map)return;const b=new maplibregl.LngLatBounds();Object.values(P).forEach(p=>b.extend(p.at));const m=innerWidth<=760;
+// Phones open on the Goregaon West cluster, otherwise the two far-east pins squash it. "Show all flats" passes all=1.
+function fit(all){if(!map)return;const b=new maplibregl.LngLatBounds(),m=innerWidth<=760;F.forEach(f=>{if(f.p&&f.rent<=max&&(all||!m||max<90000||P[f.p].at[0]<72.87))b.extend(P[f.p].at)});
  map.fitBounds(b,{padding:m?{top:95,bottom:40,left:45,right:45}:{top:140,bottom:70,left:90,right:90},pitch:m?0:35,bearing:0,duration:calm?0:1300})}
 async function start(){
  try{
@@ -253,7 +270,8 @@ document.addEventListener('click',e=>{
 });
 for(const t of['mouseover','mouseout'])document.addEventListener(t,e=>{const c=e.target.closest('[data-id]');if(c&&!c.contains(e.relatedTarget))hov(c.dataset.id,t==='mouseover')});
 $('sort').onchange=list;for(const i of['fsaved','fsafe'])$(i).onclick=()=>{$(i).ariaPressed=$(i).ariaPressed!=='true';list()};
-$('all').onclick=()=>cur?back():fit();
+document.querySelectorAll('#bud button').forEach(b=>{b.lastChild.textContent=F.filter(f=>f.rent<=+b.dataset.max).length;b.onclick=()=>{max=+b.dataset.max;document.querySelectorAll('#bud button').forEach(x=>x.ariaPressed=x===b);list();$('list').scrollTop=0;fit()}});
+$('all').onclick=()=>{if(cur)back();fit(1)};
 function light(i){g=i;draw();if(!$('lb').open)$('lb').showModal()}
 function draw(){const n=cur.ph.length;$('lc').textContent=`${g+1} of ${n}`;$('cmp').ariaPressed=!!cmp;$('cmp').textContent=['Compare with my photo','Show my other photo','Stop comparing'][cmp];
  $('stage').innerHTML=`<figure>${cmp?'<figcaption>This flat</figcaption>':''}<img src="${cur.ph[g]}" alt="${cur.t}, photo ${g+1}"></figure>`+(cmp?`<figure><figcaption>Your photo</figcaption><img src="reference-${cmp}.jpg" alt="Your reference photo"></figure>`:'')}
