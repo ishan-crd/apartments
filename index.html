@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Goregaon flat shortlist</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#17131f;--mute:#696374;--line:#e8e5ec;--soft:#f5f3f7;--hot:#e8391d;--warn:#8a4b00;--warnbg:#fff1d9;--ease:cubic-bezier(.22,.8,.24,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;font:15px/1.5 Onest,system-ui,sans-serif;color:var(--ink);background:#fff;overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button{border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+h1,h2,p{margin:0}
+#app{display:grid;grid-template-columns:minmax(380px,440px) minmax(0,1fr);height:100%}
+#side{position:relative;overflow:hidden;background:#fff;z-index:2;box-shadow:0 0 40px #17131f1f}
+.view{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;transition:transform .45s var(--ease),opacity .3s,visibility .45s;background:#fff}
+#detail{transform:translateX(100%);visibility:hidden}
+.open #detail{transform:none;visibility:visible}
+.open #list{transform:translateX(-22%);opacity:.3;visibility:hidden}
+#map{position:relative;height:100%;background:#edebf1}
+#mapmsg{position:absolute;inset:auto 16px 16px;z-index:3;background:#fff;padding:12px 16px;border-radius:12px;max-width:380px}
+
+header{padding:26px 22px 14px}
+h1{font-size:32px;line-height:1.05;font-weight:800;letter-spacing:-.03em}
+header p{color:var(--mute);margin-top:8px}
+#bar{position:sticky;top:0;z-index:2;background:#fffffff2;backdrop-filter:blur(10px);display:flex;gap:8px;padding:10px 22px;border-bottom:1px solid var(--line)}
+#bar select,#bar button{height:44px;border-radius:12px;background:var(--soft);border:0;padding:0 14px;font-weight:600;font-size:14px;transition:background .2s,color .2s}
+#bar select{flex:1;font-size:16px}
+#bar button[aria-pressed=true]{background:var(--ink);color:#fff}
+#cards{padding:14px 22px 30px;display:grid;gap:18px}
+.card{display:block;width:100%;text-align:left;border-radius:18px;position:relative;cursor:pointer}
+.ph{position:relative;aspect-ratio:16/10;border-radius:18px;overflow:hidden;background:var(--soft);display:block}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s var(--ease)}
+.card:hover img,.card.hov img{transform:scale(1.045)}
+.none{display:grid;place-items:center;height:100%;color:var(--mute);padding:20px;text-align:center}
+.rk{position:absolute;left:12px;top:12px;min-width:38px;height:38px;padding:0 10px;border-radius:12px;background:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;box-shadow:0 2px 12px #0003;transition:background .25s,color .25s}
+.card:hover .rk,.card.hov .rk{background:var(--hot);color:#fff}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-top:10px}
+.row b{font-size:17px;font-weight:700;letter-spacing:-.01em}.row .r{font-weight:800;font-size:18px;white-space:nowrap}
+.sub{color:var(--mute);font-size:14px;display:block}
+.flag{display:inline-block;margin-top:6px;background:var(--warnbg);color:var(--warn);font-weight:600;font-size:13px;padding:3px 9px;border-radius:8px}
+#empty{padding:40px 22px;color:var(--mute)}
+
+.top{position:sticky;top:0;z-index:4;display:flex;gap:8px;align-items:center;padding:10px 14px;background:#fffffff2;backdrop-filter:blur(10px)}
+.ib{min-width:44px;height:44px;border-radius:12px;background:var(--soft);font-weight:600;padding:0 14px;transition:background .2s,transform .2s}
+.ib:hover{background:#e9e5ee}.ib:active{transform:scale(.95)}.ib[aria-pressed=true]{background:var(--hot);color:#fff}
+.sp{flex:1}
+.gal{position:relative}
+.gs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;background:var(--ink)}
+.gs::-webkit-scrollbar{display:none}
+.gs button{flex:0 0 100%;scroll-snap-align:center;aspect-ratio:4/3;cursor:zoom-in}
+.gs img{width:100%;height:100%;object-fit:cover;display:block}
+.gn{position:absolute;top:50%;margin-top:-22px;width:44px;height:44px;border-radius:50%;background:#fff;font-size:22px;line-height:1;box-shadow:0 2px 14px #0004}
+.gn.p{left:12px}.gn.n{right:12px}
+.ct{position:absolute;right:12px;bottom:12px;background:#17131fd9;color:#fff;border-radius:8px;padding:3px 10px;font-size:13px;font-weight:600}
+.bd{padding:20px 22px 34px;display:grid;gap:22px}
+.bd h2{font-size:27px;line-height:1.1;font-weight:800;letter-spacing:-.025em}
+.pr{font-size:34px;font-weight:800;letter-spacing:-.035em;line-height:1}.pr small{font-size:15px;font-weight:500;color:var(--mute);letter-spacing:0}
+.go{display:grid;place-items:center;height:54px;border-radius:14px;background:var(--hot);color:#fff;font-weight:700;font-size:16px;text-decoration:none;transition:filter .2s,transform .2s}
+.go:hover{filter:brightness(1.08)}.go:active{transform:scale(.985)}
+.warn{background:var(--warnbg);color:#5f3500;border-radius:14px;padding:13px 16px}
+.sc div{display:grid;grid-template-columns:120px 1fr 30px;gap:12px;align-items:center;padding:5px 0}
+.sc i{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.sc i::after{content:"";display:block;height:100%;width:var(--w);background:var(--ink);border-radius:4px;animation:grow .8s var(--ease)}
+@keyframes grow{from{width:0}}
+.sc b{text-align:right}
+dl{display:grid;grid-template-columns:1fr 1fr;margin:0;border-top:1px solid var(--line)}
+dl div{padding:11px 0;border-bottom:1px solid var(--line)}dt{color:var(--mute);font-size:13px}dd{margin:0;font-weight:600}
+.tot{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.tot b{font-size:22px;font-weight:800}
+
+.maplibregl-marker{z-index:1}.maplibregl-marker.on,.maplibregl-marker:hover{z-index:5}
+.pin{position:absolute;bottom:0;left:0}
+.pin .stem{position:absolute;bottom:0;left:-1px;width:2px;background:var(--ink)}
+.pin .stem::after{content:"";position:absolute;bottom:-4px;left:-4px;width:10px;height:10px;border-radius:50%;background:var(--ink);border:2px solid #fff}
+.pill{position:absolute;display:grid;gap:3px;padding:4px;background:var(--ink);border-radius:15px;box-shadow:0 6px 20px #17131f4d}
+.pill button{width:32px;height:32px;border-radius:11px;color:#fff;font-weight:800;font-size:15px;transition:background .25s,transform .3s var(--ease)}
+.pill button:hover,.pill button.hov{background:#ffffff33}.pill button.sel{background:var(--hot);transform:scale(1.08)}
+.pill button.off{opacity:.28}
+.q .pill{background:#fff;outline:2px dashed var(--warn)}.q .pill button{color:var(--warn)}.q .pill button.sel{color:#fff}
+.nm{position:absolute;top:10px;left:0;transform:translateX(-50%);white-space:nowrap;font-weight:700;font-size:13px;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px #fff;opacity:0;transition:opacity .25s;pointer-events:none}
+.near .nm,.maplibregl-marker:hover .nm,.on .nm{opacity:1}
+.maplibregl-ctrl-group{border-radius:12px!important;overflow:hidden}.maplibregl-ctrl-group button{width:40px!important;height:40px!important}
+#map,#map button{font-family:Onest,system-ui,sans-serif}
+#all{position:absolute;left:16px;top:16px;z-index:3;height:44px;padding:0 16px;border-radius:12px;background:#fff;font-weight:700;box-shadow:0 4px 18px #17131f2e}
+
+dialog{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#0e0b13;color:#fff}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr);animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.lt{display:flex;gap:8px;align-items:center;padding:12px 16px}
+.lt .ib{background:#ffffff1f;color:#fff}.lt .ib[aria-pressed=true]{background:var(--hot)}
+.stage{display:flex;gap:8px;padding:0 16px 16px}
+.stage figure{margin:0;flex:1;position:relative;display:grid;place-items:center}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.stage figcaption{position:absolute;left:8px;top:8px;background:#000b;border-radius:8px;padding:3px 10px;font-size:13px;z-index:1}
+[hidden]{display:none!important}
+@media(max-width:760px){
+#app{grid-template-columns:minmax(0,1fr);grid-template-rows:40dvh minmax(0,1fr)}
+#map{grid-row:1}#side{grid-row:2;border-radius:20px 20px 0 0;margin-top:-18px}
+header{padding:20px 16px 10px}h1{font-size:28px}#bar{padding:10px 16px}#cards{padding:14px 16px 30px}.bd{padding:18px 16px 30px}
+.pin{transform:scale(.7);transform-origin:0 100%}.nm{font-size:17px}.stage{flex-direction:column}#bar button{padding:0 11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<div id="app">
+ <aside id="side">
+  <section class="view" id="list">
+   <header><h1>14 flats, ranked by your two photos</h1><p>3BHK up to ₹90,000. Big windows count most, then finish, then how far the listing can be trusted.</p></header>
+   <div id="bar"><select id="sort" aria-label="Sort flats"><option value="rank">Best match first</option><option value="rent">Lowest rent</option><option value="cash">Lowest move-in cash</option><option value="carpet">Largest carpet area</option></select><button id="fsaved" aria-pressed="false">Saved</button><button id="fsafe" aria-pressed="false">Hide doubtful</button></div>
+   <div id="cards"></div><p id="empty" hidden>Nothing here yet. Open a flat and press Save, or turn off the filters.</p>
+  </section>
+  <section class="view" id="detail" aria-live="polite"></section>
+ </aside>
+ <main id="map"><button id="all">Show all flats</button><p id="mapmsg" hidden>The street map could not load. Check your internet connection and reload. The list still works.</p></main>
+</div>
+<dialog id="lb"><div class="lt"><button class="ib" id="lp" aria-label="Previous photo">‹</button><button class="ib" id="ln" aria-label="Next photo">›</button><span id="lc"></span><span class="sp"></span><button class="ib" id="cmp" aria-pressed="false">Compare with my photo</button><button class="ib" id="lx">Close</button></div><div class="stage" id="stage"></div></dialog>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), rs=n=>'₹'+n.toLocaleString('en-IN');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Coordinates are the ones each listing publishes. w/x: pill offset direction, stem: height in px, cols: pill columns
+const P={
+ park:{n:'34 Park Estate',at:[72.84156,19.166849],side:'l',stem:14,cols:2},
+ sunteck:{n:'Sunteck City Avenue 1',at:[72.84478,19.152227],side:'r',stem:16},
+ anmol:{n:'Wadhwa Anmol Fortune',at:[72.84301,19.168579],side:'c',stem:62},
+ jdfc:{n:'JD & FC Happy Home Enclave',at:[72.846085,19.163649],side:'r',stem:16},
+ palai:{n:'ND Palai Towers',at:[72.845825,19.169622],side:'r',stem:16},
+ sidd:{n:'“34 Park Estate”, Siddharth Nagar pin',at:[72.843557,19.159502],side:'l',stem:16,q:1},
+ amrut:{n:'“34 Park Estate”, Amrut Nagar pin',at:[72.847671,19.146344],side:'c',stem:18,q:1},
+ arize:{n:'Bharat Arize',at:[72.834778,19.168118],side:'c',stem:18},
+ ekta:{n:'Ekta Tripolis',at:[72.842873,19.154509],side:'l',stem:16}
+};
+const H='https://housing.com/rent/', S='-sqft-3-bhk-apartment-on-rent-in-goregaon-west-mumbai';
+// s = [windows, finish, listing trust] out of 5, judged from the listing photos
+const F=[
+{id:20040551,p:'park',t:'34 Park Estate',a:'Prem Nagar, Goregaon West',rent:85000,dep:160000,brk:80000,carpet:870,fl:'26 of 36',furn:'Semi-furnished',park:'None listed',av:'Now',up:'14 days ago',s:[5,4,5],u:H+'20040551-1242'+S,
+ why:'A window that fills the living-room wall, tall two-tier bedroom windows like your first photo, and a clear skyline view.',chk:'The listing says no parking. Ask, because other flats in this tower come with a covered spot.',
+ im:'3/d96b7e0691f64a19b453e70742f9c042 2/28323b139fae4651af37df5598b21f19 2/3b3f13a3b84e46b586d8097add33dbc8 3/f66c8b073c444db59316a33eef65a9a6 3/089a774eef94437bbbc9f29f0445bd4f'},
+{id:21715299,p:'sunteck',t:'Sunteck City Avenue 1',a:'Goregaon West',rent:88500,dep:300000,brk:88500,carpet:900,fl:'5 of 39',furn:'Unfurnished',park:'1 covered',av:'Now',up:'5 days ago',s:[5,4,4],u:H+'21715299-1115'+S,
+ why:'Wide dark-framed windows in every room, plain white walls, and the most recently updated listing here.',chk:'It says 5th floor, but the photos look much higher. Confirm the floor and that the photos are of this flat.',
+ im:'3/91408994c5660934d05731d91dca9989 3/95cbf2304a917f7b3c4cfa1a6e4b807f 3/3a14110a34d44651a87669a2314bfb19 3/ce261005e937cae29bd1cfab4b5ffc1e 3/8e110aeea57bd368f95075edb6e12d93 3/082820beec552f9b6a438eddfec2a63d 3/ebba8026d18a982c2712c4e1c4edcde2 3/f3b7acbfed022b9fbbe25095e19b8a43'},
+{id:19849124,p:'anmol',t:'Wadhwa Anmol Fortune',a:'Mahesh Nagar, Goregaon West',rent:90000,dep:300000,brk:90000,carpet:1105,fl:'5 of 30',furn:'Semi-furnished',park:'1 covered',av:'Now',up:'8 weeks ago',s:[5,4,3],u:H+'19849124-1400'+S+'-v2',
+ why:'The corner bedroom window is almost the same as your second photo. Also the largest carpet area here.',chk:'Not updated for 8 weeks, so call first. The building is about 6 years old.',
+ im:'3/2c2f9bbb554d190d543518535da9d8ea 2/0a3b2efe783ae2e0e8c94147fa4c81c4 3/49c7c351d870b7280bec116fd0920b8c 3/f2eb7f83043d2d9bc4be6dd3becaabf5'},
+{id:20987637,p:'jdfc',t:'JD & FC Happy Home Enclave',a:'Jawahar Nagar, Goregaon West',rent:80000,dep:300000,brk:80000,carpet:1000,fl:'15 of 24',furn:'Unfurnished',park:'1 covered',av:'Now',up:'9 weeks ago',s:[5,4,3],u:H+'20987637-1355'+S,
+ why:'Same six-pane window layout as your first photo, nearly down to the floor, with recessed ceiling lights.',chk:'It faces another building up close. Not updated for 9 weeks, so it may be gone.',
+ im:'3/EDEA997A461449F5847FEB2BA5C93E92 3/26E59EDABAEE442CACA23B4746AA87FD 3/9CBEDEFD4AF7497485C2DA5297592368 3/77A4A8144DA24687A76979E10AC8874D 3/1CD2D0204F4C42DAB10028BBFCB6A75D 3/15122CB5E577428CBD76BC7C951E2E64'},
+{id:21393717,p:'palai',t:'ND Palai Towers, 20th floor',a:'Piramal Nagar, Goregaon West',rent:90000,dep:250000,brk:90000,carpet:918,fl:'20 of 28',furn:'Semi-furnished',park:'1 covered, 1 open',av:'Now',up:'8 weeks ago',s:[4,5,3],u:H+'21393717-1050'+S,
+ why:'Full-height living-room glass with a long view, polished marble and white window frames like your photos.',chk:'Not updated for 8 weeks. Brokerage is marked negotiable.',
+ im:'3/0aeba2e3d0ef4a15a7625d6c30415346 3/624439ec91cf4e73bab99ce8928f4a9c 3/cfeb79e12ce144cbab62397a800d76e4 2/e3264378ace3491e923b5ed263d57a16 2/bb776888e7434eb8b2d55a1902670c10 2/50f3a7b34cd64c6a842a7b2246db8ffb 3/dfb17e928f2e43c6ac0ec4c139c1bcf3 3/d7eca155bde547a3ac5f8723834070f2'},
+{id:21620433,p:'sidd',t:'Listed as 34 Park Estate',a:'Pinned in Siddharth Nagar',rent:72000,dep:250000,brk:72000,carpet:800,fl:'15 of 36',furn:'Semi-furnished',park:'1 covered',av:'Now',up:'15 days ago',s:[5,4,2],q:1,u:H+'21620433-960'+S,
+ why:'Floor-to-ceiling black sliders in every room and an open city view, at the lowest rent here.',chk:'d',
+ im:'3/f6db933ead276e0197fafbcde15156e9 3/47f1784812a959d14ad70e576e4c5790 2/873993b9a1e6b9c702bb46b79a3bc76f 3/6e5c3f9ebd01f05e4910b8b9d54b811b 2/9ffb2e0c5dea2f12ef84dae105d0c7a3 2/d466d5e59898ef8c311f2cb830b45621 2/8ad78cfee94dba5705750b83de9b1f68'},
+{id:21557630,p:'amrut',t:'Listed as 34 Park Estate',a:'Pinned in Amrut Nagar',rent:72000,dep:300000,brk:72000,carpet:800,fl:'14 of 36',furn:'Semi-furnished',park:'1 covered',av:'Now',up:'3 weeks ago',s:[5,5,2],q:1,u:H+'21557630-960'+S,
+ why:'Floor-to-ceiling windows, recessed lights, air conditioners fitted and a dark wood-floor bedroom like your second photo.',chk:'d',
+ im:'2/319472bbe437f2ee4a0a110d4edf8248 3/c0fb1a67cadc80fa009efc3c143513b5 3/d18bacc2155f07828c635054a3e3d17c 3/5847c3cd2e08b4d65ecd905d0ccc13c2 2/5ea11c34318200fee9e7351938ce4106 2/061d17b2dc949891472aba5c82fc161f 2/a4d082261f67a31fdef84b373096c9cb'},
+{id:20049476,p:'arize',t:'Bharat Arize',a:'Bangur Nagar, Goregaon West',rent:73000,dep:300000,brk:70000,carpet:710,fl:'9 of 28',furn:'Semi-furnished',park:'1 covered',av:'Now',up:'3 weeks ago',s:[4,4,4],u:H+'20049476-950'+S,
+ why:'Two-tier windows and a dark wood-floor bedroom, both close to your photos. Bright and very new.',chk:'Only 710 sq ft of carpet area for three bedrooms, the smallest here.',
+ im:'2/ec36d48163f228241305755ede1b5fb9 2/d2c9463cce4dfcc147d3f5c4b1653352 2/07a779bfefc13182f91354cb5a69b81a 3/7330cfead13eba84a986827b0a1a5385 3/eba220bc1681d631937a667b9e7ac835 2/3776cc4747e9bb6c0371bd2eaab3d351'},
+{id:19554119,p:'ekta',t:'Ekta Tripolis',a:'Siddharth Nagar, Goregaon West',rent:90000,dep:300000,brk:87000,carpet:908,fl:'15 of 36',furn:'Semi-furnished',park:'1 covered',av:'Now',up:'3 weeks ago',s:[3,5,4],u:H+'19554119-1200'+S,
+ why:'Very clean all-white rooms, a new fitted kitchen and a proper balcony.',chk:'The glass is full height but narrower than in your photos.',
+ im:'3/ef012aada408876ce008af1396ec226c 2/54d062329e0f8b26cc6d35f5a9e949ec 3/f591ff6af87156dea4bd9fa1e0eb5769 3/07dcc1b513abe9b48efcd67fe503f39e 2/ca4f7e0eb42ba6ae9211937f2eba2327 2/1fbd66ded5478d1d21d53d1082919587'},
+{id:21068799,p:'palai',t:'ND Palai Towers, January move-in',a:'Piramal Nagar, Goregaon West',rent:85000,dep:250000,brk:85000,carpet:918,fl:'21 of 36',furn:'Semi-furnished',park:'1 covered, 1 open',av:'Jan 2027',up:'12 days ago',s:[3,4,3],u:H+'21068799-1050'+S,
+ why:'White two-tier windows, a wood-floor bedroom, air conditioners and a modern kitchen already in.',chk:'It says 21st floor, but the balcony photo is only just above the trees. Confirm the floor.',
+ im:'2/9288db217e2faefec165965dd751dd34 2/ce042811d4bcf9ad039a73a298bba795 3/84387db3bc54b1d35ee6dab1dc38f409 3/f6ab3f4e6071baed78847823fbed7dda 3/6c01c31c2b9f57d79970ae011bfc866e 3/b63e3353ed7bfbf82d7d4404ae77ef83 2/031c667412d417065c5146fb2942e2dc'},
+{id:21527539,p:'park',t:'34 Park Estate, 15th floor',a:'Prem Nagar, Goregaon West',rent:75000,dep:250000,brk:75000,carpet:846,fl:'15 of 36',furn:'Semi-furnished',park:'1 covered',av:'Now',up:'4 weeks ago',s:[3,3,4],u:H+'21527539-1140'+S,
+ why:'A large, sunny living room with a double window, and the cheapest flat pinned at the real tower.',chk:'Bedroom windows are smaller. The photos look like the same flat as number 12, at ₹3,000 less, so ask which price holds.',
+ im:'3/EEE7C4F6B5D348FBA69893BBDE693B05 3/F5111D3C9F5946DEA9AA16EE2AEC3949 3/12FF3992FFAA44B28ABCF76F4C51981A 3/9B7BFB409CBC4D1F81EB9F46BDBB42B6 2/C02396A0C7314AD9B7893852F8BB339A'},
+{id:20765169,p:'park',t:'34 Park Estate, 19th floor',a:'Prem Nagar, Goregaon West',rent:78000,dep:200000,brk:78000,carpet:846,fl:'19 of 36',furn:'Semi-furnished',park:'1 covered',av:'Now',up:'7 days ago',s:[3,3,4],u:H+'20765169-1042'+S,
+ why:'Same wide double window and evening sun as number 11, with a lower deposit and a newer update.',chk:'The photos look like the same flat as number 11, listed on a different floor. Confirm which is real.',
+ im:'3/EBA9130E8A124848AD9402DE3CB3DD30 3/9581823DC2BA48579AFE1173411DBFE5 3/4A04F02E9AA446A18F40D022CD6CD1A8 2/5F92E580366A44F9BF2ED71A3281AB37 3/BEBC7526DACC4CEC8E0F9BB4F1AB8C80'},
+{id:'nb0771',p:'park',t:'34 Park Estate, direct from owner',a:'Prem Nagar, Goregaon West',rent:90000,dep:400000,brk:0,built:1500,fl:'24 of 50',furn:'Unfurnished',av:'Now',up:'Today',s:null,u:'https://www.nobroker.in/property/3-bhk-apartment-for-rent-in-goregaon-west-mumbai-for-rs-90000/8aa99230a2022cd301a202e5607f0771/detail',src:'NoBroker',
+ why:'No brokerage, and the same tower as number 1. Ranked low only because there is nothing inside to judge.',chk:'The only photo is of the building. Ask the owner for pictures of the rooms.',
+ raw:['https://images.nobroker.in/images/8aa99230a2022cd301a202e5607f0771/8aa99230a2022cd301a202e5607f0771_79597_718375_large.jpg']},
+{id:'ac9680',t:'Neminath Tower',a:'Andheri West, not on the map',rent:90000,area:'800 sq ft',s:[3,3,2],q:1,u:'https://www.99acres.com/3-bhk-bedroom-apartment-flat-for-rent-in-andheri-west-mumbai-andheri-dahisar-800-sqft-r4-spid-U84479680',src:'99acres',
+ why:'The only Andheri West flat in budget that came close: white rooms, a high floor and open views. Windows are smaller than yours.',chk:'I could not find an address for this building, so it has no pin. Its photos are on the listing page only.',raw:[]}
+];
+const T=[['Goregaon railway station',72.8495492,19.1648688],['Ram Mandir railway station',72.8501467,19.151023],['Bangur Nagar metro',72.8348708,19.1624723],['Goregaon West metro',72.8356664,19.1530241],['Oshiwara metro',72.833952,19.1460351],['Lower Malad metro',72.8364801,19.1730984]];
+const km=(a,b)=>{const r=Math.PI/180,x=(b[0]-a[0])*r*Math.cos((a[1]+b[1])/2*r),y=(b[1]-a[1])*r;return Math.hypot(x,y)*6371};
+F.forEach((f,i)=>{f.rank=i+1;f.src??='Housing.com';f.ph=f.raw||f.im.split(' ').map(s=>{const[h,x]=s.split('/');return`https://is1-${h}.housingcdn.com/01c16c28/${x}/v0/fs/a.jpg`});
+ f.cash=f.dep==null?null:f.dep+f.brk+f.rent;
+ if(f.chk==='d')f.chk=`This pin is ${km(P[f.p].at,P.park.at).toFixed(1)} km from where the other 18 listings for 34 Park Estate are pinned, and its photos are repeated at different rents. It is probably another building. Get the exact address before you visit or pay anything.`});
+const by=id=>F.find(f=>String(f.id)===String(id));
+
+let saved=new Set();try{saved=new Set(JSON.parse(localStorage.getItem('flats-saved')||'[]'))}catch{}
+let cur=null,order=F,g=0,cmp=0;
+
+function list(){
+ const k=$('sort').value,only=$('fsaved').ariaPressed==='true',safe=$('fsafe').ariaPressed==='true';
+ order=F.filter(f=>(!only||saved.has(String(f.id)))&&(!safe||!f.q)).sort((a,b)=>k==='carpet'?(b.carpet||0)-(a.carpet||0):(a[k]??1e9)-(b[k]??1e9)||a.rank-b.rank);
+ $('cards').innerHTML=order.map(f=>`<button class="card" data-id="${f.id}"><span class="ph">${f.ph[0]?`<img src="${f.ph[0]}" alt="${f.t}" loading="lazy">`:'<span class="none">Photos are on the listing page</span>'}<span class="rk">${f.rank}</span></span>
+ <span class="row"><b>${f.t}</b><span class="r">${rs(f.rent)}</span></span><span class="sub">${[f.carpet?f.carpet.toLocaleString('en-IN')+' sq ft carpet':f.area||f.built.toLocaleString('en-IN')+' sq ft built-up',f.fl&&'floor '+f.fl,saved.has(String(f.id))&&'saved'].filter(Boolean).join(' · ')}</span>${f.q?`<span class="flag">${f.p?'Address does not match':'Address not found'}</span>`:''}</button>`).join('');
+ $('empty').hidden=order.length>0;
+ document.querySelectorAll('.pill button').forEach(b=>b.classList.toggle('off',!order.includes(by(b.dataset.id))));
+}
+function detail(f){
+ const c=f.p&&P[f.p].at,near=c&&T.map(t=>[t[0],km(c,[t[1],t[2]])]).sort((a,b)=>a[1]-b[1]);
+ const rail=near&&near.find(n=>/rail/.test(n[0])),met=near&&near.find(n=>/metro/.test(n[0]));
+ const facts=[['Carpet area',f.carpet&&f.carpet.toLocaleString('en-IN')+' sq ft'],['Built-up area',f.built&&f.built.toLocaleString('en-IN')+' sq ft'],['Area',f.area],['Floor',f.fl],['Furnishing',f.furn],['Parking',f.park],['Available',f.av],['Updated (27 Dec)',f.up],rail&&[rail[0],rail[1].toFixed(1)+' km'],met&&[met[0],met[1].toFixed(1)+' km']].filter(x=>x&&x[1]);
+ const d=$('detail');d.scrollTop=0;
+ d.innerHTML=`<div class="top"><button class="ib" data-do="back">All flats</button><span class="sp"></span><button class="ib" data-do="save" aria-pressed="${saved.has(String(f.id))}">${saved.has(String(f.id))?'Saved':'Save'}</button><button class="ib" data-do="prev" aria-label="Previous flat">↑</button><button class="ib" data-do="next" aria-label="Next flat">↓</button></div>
+ ${f.ph.length?`<div class="gal"><div class="gs" tabindex="0" aria-label="Photos">${f.ph.map((s,i)=>`<button data-ph="${i}" aria-label="Enlarge photo ${i+1}"><img src="${s}" alt="${f.t}, photo ${i+1}" ${i>1?'loading="lazy"':''}></button>`).join('')}</div>${f.ph.length>1?'<button class="gn p" data-do="gp" aria-label="Previous photo">‹</button><button class="gn n" data-do="gn" aria-label="Next photo">›</button>':''}<span class="ct">1 of ${f.ph.length}</span></div>`:''}
+ <div class="bd"><div><h2>${f.rank}. ${f.t}</h2><span class="sub">${f.a}</span></div>
+ <div class="pr">${rs(f.rent)} <small>a month</small></div>
+ <p>${f.why}</p><p class="warn"><b>Check first.</b> ${f.chk}</p>
+ <a class="go" href="${f.u}" target="_blank" rel="noopener noreferrer">Open on ${f.src}</a>
+ ${f.s?`<div class="sc">${['Windows','Finish','Listing trust'].map((n,i)=>`<div><span>${n}</span><i style="--w:${f.s[i]*20}%"></i><b>${f.s[i]}/5</b></div>`).join('')}<span class="sub">Claude’s judgement from the listing and its photos.</span></div>`:''}
+ ${f.cash?`<div><div class="tot"><span>Cash to move in</span><b>${rs(f.cash)}</b></div><span class="sub">Deposit ${rs(f.dep)}, ${f.brk?'brokerage '+rs(f.brk):'no brokerage'}, first month ${rs(f.rent)}. Refundable deposit included; agreement and moving costs are not.</span></div>`:''}
+ <div><dl>${facts.map(x=>`<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join('')}</dl>${c?'<span class="sub" style="margin-top:8px">Distances are straight lines from the listing’s pin.</span>':''}</div></div>`;
+ g=0;const s=d.querySelector('.gs');if(s)s.onscroll=()=>{g=Math.round(s.scrollLeft/s.clientWidth);d.querySelector('.ct').textContent=`${g+1} of ${f.ph.length}`};
+}
+const mv=d=>{const s=$('detail').querySelector('.gs');if(s){const n=cur.ph.length;s.scrollTo({left:((g+d+n)%n)*s.clientWidth,behavior:calm?'auto':'smooth'})}};
+function pick(f){
+ cur=f;detail(f);$('side').classList.add('open');mark();
+ if(map&&f.p)map.flyTo({center:P[f.p].at,zoom:16.3,pitch:58,bearing:-18,offset:[0,innerWidth>760?90:50],duration:calm?0:1700,curve:1.35,essential:false});
+ else if(map)fit();
+}
+function back(){const id=cur&&cur.id;cur=null;$('side').classList.remove('open');list();mark();document.querySelector(`.card[data-id="${id}"]`)?.focus({preventScroll:true});fit()}
+function step(d){const i=order.indexOf(cur);pick(order.length&&i>=0?order[(i+d+order.length)%order.length]:F[(cur.rank-1+d+F.length)%F.length])}
+function mark(){document.querySelectorAll('.pill button').forEach(b=>{const on=cur&&String(cur.id)===b.dataset.id;b.classList.toggle('sel',!!on)});
+ marks.forEach(m=>m.el.classList.toggle('on',!!cur&&cur.p===m.k))}
+const hov=(id,on)=>document.querySelectorAll(`[data-id="${id}"]`).forEach(e=>e.classList.toggle('hov',on));
+
+let map=null;const marks=[];
+function fit(){if(!map)return;const b=new maplibregl.LngLatBounds();Object.values(P).forEach(p=>b.extend(p.at));const m=innerWidth<=760;
+ map.fitBounds(b,{padding:m?{top:95,bottom:40,left:45,right:45}:{top:140,bottom:70,left:90,right:90},pitch:m?0:35,bearing:0,duration:calm?0:1300})}
+async function start(){
+ try{
+  const st=await(await fetch('https://tiles.openfreemap.org/styles/positron')).json();
+  const col={background:'#f3f1f5',water:'#b9d8ee',park:'#d6e8cf',landcover_wood:'#d6e8cf',landuse_residential:'#efecf2',building:'#e2dee8'};
+  st.layers.forEach(l=>{const c=col[l.id];if(c){l.paint={...l.paint,[l.type==='background'?'background-color':'fill-color']:c}}});
+  const sym=st.layers.findIndex(l=>l.type==='symbol');
+  st.layers.splice(sym,0,{id:'b3',type:'fill-extrusion',source:'openmaptiles','source-layer':'building',minzoom:14.5,paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],8],0,'#e6e2ec',40,'#d2cbe0',120,'#b5abcc'],'fill-extrusion-height':['interpolate',['linear'],['zoom'],14.5,0,15.5,['coalesce',['get','render_height'],8]],'fill-extrusion-base':['interpolate',['linear'],['zoom'],14.5,0,15.5,['coalesce',['get','render_min_height'],0]],'fill-extrusion-opacity':.85}});
+  map=new maplibregl.Map({container:'map',style:st,center:[72.8425,19.159],zoom:13.6,attributionControl:{compact:true},maxPitch:70});
+ }catch(e){map=null;$('mapmsg').hidden=false;console.error(e);return}
+ map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'top-right');
+ for(const k in P){const p=P[k],fs=F.filter(f=>f.p===k),n=p.cols||fs.length,w=n*32+(n-1)*3+8,el=document.createElement('div');if(p.q)el.className='q';
+  const x=p.side==='l'?-w+12:p.side==='r'?-12:-w/2;
+  el.innerHTML=`<div class="pin"><span class="stem" style="height:${p.stem}px"></span><div class="pill" style="grid-template-columns:repeat(${n},32px);left:${x}px;bottom:${p.stem}px">${fs.map(f=>`<button data-id="${f.id}" aria-label="Number ${f.rank}, ${f.t}, ${rs(f.rent)}" title="${f.t}, ${rs(f.rent)}">${f.rank}</button>`).join('')}</div><span class="nm">${p.n}</span></div>`;
+  new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat(p.at).addTo(map);marks.push({k,el});
+ }
+ const z=()=>$('map').classList.toggle('near',map.getZoom()>15.2);map.on('zoom',z);
+ mark();list();cur?pick(cur):fit();
+}
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-id]');if(c)return pick(by(c.dataset.id));
+ const p=e.target.closest('[data-ph]');if(p)return light(+p.dataset.ph);
+ const a=e.target.closest('[data-do]')?.dataset.do;if(!a)return;
+ if(a==='back')back();if(a==='prev')step(-1);if(a==='next')step(1);if(a==='gp')mv(-1);if(a==='gn')mv(1);
+ if(a==='save'){const id=String(cur.id);saved.has(id)?saved.delete(id):saved.add(id);try{localStorage.setItem('flats-saved',JSON.stringify([...saved]))}catch{}const b=e.target;b.ariaPressed=saved.has(id);b.textContent=saved.has(id)?'Saved':'Save';list()}
+});
+for(const t of['mouseover','mouseout'])document.addEventListener(t,e=>{const c=e.target.closest('[data-id]');if(c&&!c.contains(e.relatedTarget))hov(c.dataset.id,t==='mouseover')});
+$('sort').onchange=list;for(const i of['fsaved','fsafe'])$(i).onclick=()=>{$(i).ariaPressed=$(i).ariaPressed!=='true';list()};
+$('all').onclick=()=>cur?back():fit();
+function light(i){g=i;draw();if(!$('lb').open)$('lb').showModal()}
+function draw(){const n=cur.ph.length;$('lc').textContent=`${g+1} of ${n}`;$('cmp').ariaPressed=!!cmp;$('cmp').textContent=['Compare with my photo','Show my other photo','Stop comparing'][cmp];
+ $('stage').innerHTML=`<figure>${cmp?'<figcaption>This flat</figcaption>':''}<img src="${cur.ph[g]}" alt="${cur.t}, photo ${g+1}"></figure>`+(cmp?`<figure><figcaption>Your photo</figcaption><img src="reference-${cmp}.jpg" alt="Your reference photo"></figure>`:'')}
+const ls=d=>{const n=cur.ph.length;g=(g+d+n)%n;draw()};
+$('lp').onclick=()=>ls(-1);$('ln').onclick=()=>ls(1);$('lx').onclick=()=>$('lb').close();$('cmp').onclick=()=>{cmp=(cmp+1)%3;draw()};
+addEventListener('keydown',e=>{if(e.target.matches('select'))return;const lb=$('lb').open;
+ if(lb){if(e.key==='ArrowLeft')ls(-1);if(e.key==='ArrowRight')ls(1);return}
+ if(!cur||e.target.closest('#map canvas'))return;
+ if(e.key==='Escape')back();if(e.key==='ArrowLeft'){e.preventDefault();mv(-1)}if(e.key==='ArrowRight'){e.preventDefault();mv(1)}});
+list();start();
+}
+</script></body></html>
